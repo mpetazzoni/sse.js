@@ -364,6 +364,40 @@ source.onstatus = function(e) { ... };
 You can mix both `on<event>` and `addEventListener()`. The `on<event>`
 handler is always called first if it is defined.
 
+### TypeScript
+
+Type definitions ship with the package, and `addEventListener()` infers the
+event type from the event name:
+
+```ts
+const source = new SSE(url);
+
+source.addEventListener("message", (e) => {
+  // e is a SSEMessageEvent
+  console.log(e.data, e.id, e.lastEventId);
+});
+
+source.addEventListener("open", (e) => {
+  // e is an SSEOpenEvent
+  console.log(e.responseCode, e.headers);
+});
+
+source.addEventListener("error", (e) => {
+  // e is an SSEErrorEvent
+  console.log(e.responseCode, e.data);
+});
+
+source.addEventListener("status", (e) => {
+  // named events carry the message payload
+  console.log(e.data);
+});
+```
+
+The `ReadyStateEvent`, `SSEOpenEvent`, `SSEMessageEvent`, `SSEErrorEvent` and
+`SSEAbortEvent` types are exported if you need to name them, and the built-in
+`on<event>` handlers are typed the same way. A listener declared against the
+loose `SSEvent` shape keeps working.
+
 ## Advanced usage
 
 ### Auto-reconnect behavior
@@ -406,6 +440,10 @@ Standard](https://fetch.spec.whatwg.org/#concept-request-credentials-mode).
 - Internet Explorer 11: Requires `custom-event-polyfill` for proper `CustomEvent` support
 
 ## Development and Release
+
+Run the unit tests with `npm test` and typecheck the published definitions with
+`npm run test:types`. The definitions in `types/` are generated from the JSDoc
+in `lib/sse.js` by `npm run build`; do not edit them by hand.
 
 ### Releasing `sse.js`
 
