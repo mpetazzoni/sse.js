@@ -161,21 +161,24 @@ source.addEventListener("error", (e) => {
 
 2. **Manual Reconnection**
 
+Schedule the retry from `error`. Calling `stream()` inside an `abort`
+listener has no effect because the previous request is still attached while
+that event is dispatched. If you manage your own retry timer, cancel it when
+stopping the stream so a pending retry cannot reopen it.
+
 ```js
 const source = new SSE(url, { autoReconnect: false });
+let retryTimer;
 
-source.addEventListener("error", (e) => {
-  console.log("Connection lost");
-  // Wait a bit then reconnect
-  setTimeout(() => {
-    source.stream();
-  }, 3000);
+source.addEventListener("error", () => {
+  retryTimer = setTimeout(() => source.stream(), 3000);
 });
 
-// Or reconnect on abort
-source.addEventListener("abort", () => {
-  source.stream();
-});
+// Call this when the stream is no longer needed.
+function stop() {
+  clearTimeout(retryTimer);
+  source.close();
+}
 ```
 
 ### Last-Event-ID Support
